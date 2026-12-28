@@ -30,19 +30,22 @@ import iocage_lib.iocage as ioc
 __rootcmd__ = True
 
 
-@click.command(name='console', help='Login to a jail.')
+@click.command(name='console', help='Log in to a single jail.')
 @click.argument('jail')
 @click.option('--force', '-f', default=False, is_flag=True,
               help='Start the jail if it\'s not running.')
 def cli(jail, force):
-    """
-    Runs jexec to login into the specified jail.
-    """
+    """Run jexec to log in to the specified jail."""
+    if jail == 'ALL':
+        raise click.UsageError(
+            "'ALL' is not supported. Specify a single jail name or UUID."
+        )
+
     # Command is empty since this command is hardcoded later on.
     ioc.IOCage(
         jail=jail,
         silent=True,
-        skip_jails=jail != 'ALL'
+        skip_jails=True
     ).exec(
         None,
         console=True,

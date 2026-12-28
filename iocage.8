@@ -369,7 +369,8 @@ Creates three jail clones of exampjail.
 Execute login to open a shell inside the jail.
 .Pp
 Supply the jail's NAME or UUID, or a prefix that identifies exactly one jail.
-Ambiguous prefixes are rejected.
+The command rejects ambiguous prefixes and the exact argument
+.Cm ALL .
 The console uses the jail's effective
 .Cm login_flags
 and

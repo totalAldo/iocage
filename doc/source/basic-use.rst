@@ -267,8 +267,9 @@ Use :command:`iocage console` to open a login shell in a running jail:
 
 :samp:`# iocage console www01`
 
-Supply the jail's NAME or UUID. A partial name or UUID is also accepted
-when it identifies exactly one jail; ambiguous prefixes are rejected.
+Supply the jail's NAME or UUID, or a prefix that identifies exactly one
+jail. The command rejects ambiguous prefixes and the exact argument
+:literal:`ALL`.
 
 To start a stopped jail before opening its console, use **-f** or
 **--force**:

@@ -254,23 +254,6 @@ def test_all_substring_is_a_single_console_target(console, name):
     auto_start.assert_not_called()
 
 
-def test_console_all_keeps_bulk_execution(console):
-    original, _, _, status, _, run, auto_start = console
-    Path(original.iocroot, 'jails', 'other').mkdir()
-    paths = {name: f'{original.iocroot}/jails/{name}'
-             for name in ('dev', 'other')}
-    with mock.patch.object(iocage.IOCage, 'list',
-                           return_value=paths) as listing:
-        jail = iocage.IOCage(jail='ALL', silent=True)
-        jail.exec(None, console=True)
-    listing.assert_called_once_with('uuid')
-    assert status.call_args_list == [mock.call('dev'), mock.call('other')]
-    assert [call.args[0][5] for call in run.call_args_list] == [
-        'ioc-dev', 'ioc-other'
-    ]
-    auto_start.assert_not_called()
-
-
 def test_executor_defaults_still_resolve_context():
     conf = {'exec_fib': '0', 'type': 'jail'}
     with mock.patch.object(ioc_exec.iocage_lib.ioc_list, 'IOCList') as ls, \
@@ -284,19 +267,29 @@ def test_executor_defaults_still_resolve_context():
 
 
 @pytest.mark.parametrize('arguments', [
-    ['dev'], ['--force', 'SMALL'], ['ALL']
+    ['dev'], ['--force', 'SMALL']
 ])
 def test_console_cli_forwards_target_and_force(arguments):
     run_cli_script(['console', *arguments], '''
 result = CliRunner().invoke(iocage_cli.cli, arguments)
 assert result.exit_code == 0, result.output
 check.assert_called_once_with(reset_cache=True)
-name = arguments[-1]
-assert jail.call_args.kwargs['jail'] == name
-assert jail.call_args.kwargs['skip_jails'] == (name != 'ALL')
+assert jail.call_args.kwargs['jail'] == arguments[-1]
+assert jail.call_args.kwargs['skip_jails'] is True
 jail.return_value.exec.assert_called_once_with(
     None, console=True, start_jail='--force' in arguments
 )
+''')
+
+
+@pytest.mark.parametrize('arguments', [
+    ['ALL'], ['--force', 'ALL']
+])
+def test_console_cli_rejects_all(arguments):
+    run_cli_script(['console', *arguments], '''
+result = CliRunner().invoke(iocage_cli.cli, arguments)
+assert result.exit_code == 2, result.output
+jail.assert_not_called()
 ''')
 
 
